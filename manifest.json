@@ -1,0 +1,12 @@
+
+{
+  "name": "SAMS - Student Academic Management System",
+  "short_name": "SAMS",
+  "description": "Your academic life, organized in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#142b46",
+  "orientation": "any"
+}
