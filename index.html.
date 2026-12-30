@@ -3,38 +3,50 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#142B46">
-<title>SAMS - Student Academic Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b46">
+<title>SAMS - Student Academic Management System</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b43}
-header{background:#142b46;color:white;padding:25px 20px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:27px}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172b46}
+header{background:#142b46;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:28px}
 header p{color:#d6e3f2;font-size:13px}
-.status{font-size:12px;color:#b9f5ce}
-main{padding:20px;max-width:750px;margin:auto}
-h2{font-size:19px}
+main{max-width:750px;margin:auto;padding:16px}
+h2{font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:19px 14px;border-radius:14px;box-shadow:0 2px 9px #142b4610;cursor:pointer}
-.card .emoji{font-size:27px}
-.card h3{font-size:15px;margin:10px 0 5px}
-.card p{font-size:12px;color:#718096;margin:0}
-.section{background:white;padding:17px;border-radius:14px;margin-top:20px}
-button{background:#142b46;color:white;border:0;padding:12px 17px;border-radius:9px;cursor:pointer}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd5df;border-radius:8px;font:inherit}
-.item{padding:12px 0;border-bottom:1px solid #eee}
-footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+.card,.section{background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+.card{cursor:pointer}
+.card:active{background:#e5edf8}
+.emoji{font-size:27px}
+.card h3{font-size:15px;margin:8px 0}
+.card p{font-size:12px;color:#718096}
+button{background:#142b46;color:white;border:0;padding:11px 15px;border-radius:7px;margin:4px 2px;cursor:pointer}
+button.danger{background:#dc3545}
+button.edit{background:#2673b8}
+button.back{background:#64748b}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+.item{background:#f8fafc;padding:12px;margin:10px 0;border:1px solid #dce4ee;border-radius:9px;overflow-wrap:anywhere}
+.item h3{margin:4px 0}
+.small{font-size:12px;color:#718096}
+.empty{padding:15px;color:#718096;text-align:center}
+footer{text-align:center;padding:20px;color:#718096;font-size:12px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🎓 SAMS</h1>
 <p>Student Academic Management System</p>
-<div class="status">● Your academic workspace</div>
+<div>● Your academic workspace</div>
 </header>
 
 <main>
+<div id="dashboard">
 <h2>Welcome, Student!</h2>
 <p>Manage your academic life in one place.</p>
 
@@ -44,34 +56,46 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 <h3>My Notes</h3>
 <p>Organize your study notes</p>
 </div>
+
 <div class="card" onclick="show('lectures')">
 <div class="emoji">👨‍🏫</div>
 <h3>Lectures</h3>
-<p>Find lectures and lecturers</p>
+<p>Manage lecture materials</p>
 </div>
+
 <div class="card" onclick="show('assignments')">
 <div class="emoji">📝</div>
 <h3>Assignments</h3>
 <p>Manage your assignments</p>
 </div>
+
 <div class="card" onclick="show('planner')">
 <div class="emoji">📅</div>
 <h3>Study Planner</h3>
-<p>Organize your study time</p>
+<p>Organize study time</p>
 </div>
+
 <div class="card" onclick="show('exams')">
 <div class="emoji">🎯</div>
 <h3>Exam Preparation</h3>
 <p>Prepare for examinations</p>
 </div>
+
 <div class="card" onclick="show('lecturers')">
 <div class="emoji">👥</div>
 <h3>My Lecturers</h3>
-<p>Organize lecturer information</p>
+<p>Lecturer information</p>
+</div>
+
+<div class="card" onclick="show('documents')">
+<div class="emoji">📁</div>
+<h3>My Documents</h3>
+<p>Access study documents</p>
+</div>
 </div>
 </div>
 
-<div class="section" id="workspace">
+<div id="workspace" class="section">
 <h2>📌 My Academic Workspace</h2>
 <p>Choose a section above to get started.</p>
 </div>
@@ -80,20 +104,380 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 <footer>SAMS © 2026 | Learn • Organize • Succeed</footer>
 
 <script>
-function show(section){
-const names={
-notes:"My Notes",
-lectures:"Lectures",
-assignments:"Assignments",
-planner:"Study Planner",
-exams:"Exam Preparation",
-lecturers:"My Lecturers"
+const storageKey="SAMS_DATA_V2";
+
+let data=JSON.parse(localStorage.getItem(storageKey)||'{}');
+
+["notes","lectures","assignments","planner","exams","lecturers"]
+.forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
+
+let editing=-1;
+let currentSection="";
+
+function save(){
+localStorage.setItem(storageKey,JSON.stringify(data));
+}
+
+const titles={
+notes:"📚 My Notes",
+lectures:"👨‍🏫 Lectures",
+assignments:"📝 Assignments",
+planner:"📅 Study Planner",
+exams:"🎯 Exam Preparation",
+lecturers:"👥 My Lecturers",
+documents:"📁 My Documents"
 };
+
+function show(section){
+currentSection=section;
+editing=-1;
+
+let box=document.getElementById("workspace");
+box.innerHTML="";
+
+let heading=document.createElement("h2");
+heading.textContent=titles[section];
+box.appendChild(heading);
+
+if(section==="documents"){
+documentsPage(box);
+return;
+}
+
+let form=document.createElement("div");
+
+let fields={
+notes:[
+["title","Note title"],
+["subject","Subject"],
+["content","Write your notes here..."]
+],
+lectures:[
+["title","Lecture title"],
+["subject","Subject"],
+["content","Lecture details or material"]
+],
+assignments:[
+["title","Assignment title"],
+["subject","Subject"],
+["content","Instructions or description"],
+["date","Deadline","date"]
+],
+planner:[
+["title","Study activity"],
+["subject","Subject"],
+["content","Study time or details"],
+["date","Study date","date"]
+],
+exams:[
+["title","Exam or topic"],
+["subject","Subject"],
+["content","Preparation notes"],
+["date","Exam date","date"]
+],
+lecturers:[
+["title","Lecturer name"],
+["subject","Department or subject"],
+["content","Phone number or other information"]
+]
+};
+
+fields[section].forEach(f=>{
+let el=f[2]==="date"
+?document.createElement("input")
+:f[0]==="content"
+?document.createElement("textarea")
+:document.createElement("input");
+
+el.id="field_"+f[0];
+el.placeholder=f[1];
+
+if(f[2]==="date")el.type="date";
+
+form.appendChild(el);
+});
+
+let saveBtn=document.createElement("button");
+saveBtn.textContent="💾 Save Information";
+saveBtn.onclick=saveRecord;
+
+form.appendChild(saveBtn);
+box.appendChild(form);
+
+let search=document.createElement("input");
+search.id="searchBox";
+search.placeholder="🔍 Search...";
+search.oninput=renderRecords;
+box.appendChild(search);
+
+let list=document.createElement("div");
+list.id="recordList";
+box.appendChild(list);
+
+let back=document.createElement("button");
+back.textContent="← Back to Dashboard";
+back.className="back";
+back.onclick=goHome;
+box.appendChild(back);
+
+renderRecords();
+}
+
+function saveRecord(){
+let fields=document.getElementById("workspace")
+.querySelectorAll("[id^='field_']");
+
+let record={};
+
+fields.forEach(el=>{
+record[el.id.replace("field_","")]=el.value.trim();
+});
+
+if(!record.title){
+alert("Please enter a title.");
+return;
+}
+
+if(editing>=0){
+data[currentSection][editing]=record;
+}else{
+data[currentSection].push(record);
+}
+
+save();
+editing=-1;
+show(currentSection);
+alert("Information saved successfully!");
+}
+
+function renderRecords(){
+let list=document.getElementById("recordList");
+if(!list)return;
+
+list.innerHTML="";
+
+let query=(document.getElementById("searchBox").value||"").toLowerCase();
+
+let records=data[currentSection];
+
+records.forEach((r,i)=>{
+let combined=Object.values(r).join(" ").toLowerCase();
+if(!combined.includes(query))return;
+
+let item=document.createElement("div");
+item.className="item";
+
+let h=document.createElement("h3");
+h.textContent=r.title;
+item.appendChild(h);
+
+Object.entries(r).forEach(([key,value])=>{
+if(key==="title"||!value)return;
+let p=document.createElement("p");
+p.textContent=key.charAt(0).toUpperCase()+key.slice(1)+": "+value;
+item.appendChild(p);
+});
+
+let edit=document.createElement("button");
+edit.textContent="✏️ Edit";
+edit.className="edit";
+edit.onclick=()=>editRecord(i);
+
+let del=document.createElement("button");
+del.textContent="🗑 Delete";
+del.className="danger";
+del.onclick=()=>deleteRecord(i);
+
+item.append(edit,del);
+list.appendChild(item);
+});
+
+if(!list.children.length){
+list.innerHTML='<div class="empty">No information found yet.</div>';
+}
+}
+
+function editRecord(i){
+editing=i;
+let r=data[currentSection][i];
+
+Object.entries(r).forEach(([key,value])=>{
+let el=document.getElementById("field_"+key);
+if(el)el.value=value;
+});
+
+document.getElementById("workspace").scrollIntoView();
+}
+
+function deleteRecord(i){
+if(!confirm("Are you sure you want to delete this information?"))return;
+data[currentSection].splice(i,1);
+save();
+renderRecords();
+}
+
+function goHome(){
 document.getElementById("workspace").innerHTML=
-"<h2>"+names[section]+"</h2>"+
-"<p>This section is being developed.</p>"+
-"<button onclick='location.reload()'>Back to Dashboard</button>";
+"<h2>📌 My Academic Workspace</h2><p>Choose a section above to get started.</p>";
+document.getElementById("dashboard").scrollIntoView();
+editing=-1;
+}
+
+/* DOCUMENT MANAGEMENT */
+
+let db;
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+let req=indexedDB.open("SAMS_FILES_V2",1);
+
+req.onupgradeneeded=()=>{
+req.result.createObjectStore("files",{keyPath:"id"});
+};
+
+req.onsuccess=()=>{
+db=req.result;
+resolve(db);
+};
+
+req.onerror=()=>reject(req.error);
+});
+}
+
+async function documentsPage(box){
+box.innerHTML+=`
+<p>Select documents from your phone.</p>
+<input type="file" id="filePicker" multiple>
+<button id="addFiles">＋ Add Documents</button>
+<p class="small">Your selected documents are stored in this browser.</p>
+<h3>My Files</h3>
+<input id="fileSearch" placeholder="Search documents...">
+<div id="fileList"></div>
+<button class="back" id="homeButton">← Back to Dashboard</button>
+`;
+
+document.getElementById("addFiles").onclick=addFiles;
+document.getElementById("fileSearch").oninput=renderFiles;
+document.getElementById("homeButton").onclick=goHome;
+
+await renderFiles();
+}
+
+async function addFiles(){
+try{
+await openDB();
+
+let picker=document.getElementById("filePicker");
+let files=Array.from(picker.files);
+
+if(!files.length){
+alert("Choose documents first.");
+return;
+}
+
+let tx=db.transaction("files","readwrite");
+let store=tx.objectStore("files");
+
+files.forEach(file=>{
+store.put({
+id:crypto.randomUUID(),
+name:file.name,
+size:file.size,
+blob:file
+});
+});
+
+tx.oncomplete=()=>{
+picker.value="";
+renderFiles();
+alert("Documents saved successfully!");
+};
+
+tx.onerror=()=>alert("Could not save documents.");
+}catch(e){
+alert("Storage error. Please try again.");
+}
+}
+
+async function renderFiles(){
+let list=document.getElementById("fileList");
+if(!list)return;
+
+try{
+await openDB();
+
+let tx=db.transaction("files","readonly");
+let req=tx.objectStore("files").getAll();
+
+req.onsuccess=()=>{
+let query=(document.getElementById("fileSearch")?.value||"").toLowerCase();
+list.innerHTML="";
+
+req.result.filter(f=>f.name.toLowerCase().includes(query))
+.forEach(f=>{
+let item=document.createElement("div");
+item.className="item";
+
+let name=document.createElement("strong");
+name.textContent="📄 "+f.name;
+
+let size=document.createElement("p");
+size.className="small";
+size.textContent=(f.size/1024).toFixed(1)+" KB";
+
+let open=document.createElement("button");
+open.textContent="Open";
+open.onclick=()=>openFile(f.id);
+
+let del=document.createElement("button");
+del.textContent="Delete";
+del.className="danger";
+del.onclick=()=>deleteFile(f.id);
+
+item.append(name,size,open,del);
+list.appendChild(item);
+});
+
+if(!list.children.length){
+list.innerHTML='<div class="empty">No documents found.</div>';
+}
+};
+}catch(e){
+list.textContent="Unable to load documents.";
+}
+}
+
+async function openFile(id){
+await openDB();
+
+let tx=db.transaction("files","readonly");
+let req=tx.objectStore("files").get(id);
+
+req.onsuccess=()=>{
+let f=req.result;
+if(!f)return;
+
+let url=URL.createObjectURL(f.blob);
+let a=document.createElement("a");
+a.href=url;
+a.download=f.name;
+a.target="_blank";
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+}
+
+async function deleteFile(id){
+if(!confirm("Delete this document?"))return;
+
+await openDB();
+
+let tx=db.transaction("files","readwrite");
+tx.objectStore("files").delete(id);
+tx.oncomplete=renderFiles;
 }
 </script>
+
 </body>
 </html>
